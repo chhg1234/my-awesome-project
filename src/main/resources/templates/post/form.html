@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${post.id} ? '게시글 수정' : '새 글쓰기'"></title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 class="mb-4" th:text="${post.id} ? '게시글 수정' : '새 글쓰기'"></h2>
+        
+        <form th:action="${post.id} ? @{/posts/} + ${post.id} : @{/posts}" 
+              th:object="${post}" 
+              method="post"
+              class="needs-validation" novalidate>
+            
+            <input type="hidden" th:if="${post.id}" name="_method" value="put" />
+            
+            <div class="mb-3">
+                <label for="title" class="form-label">제목</label>
+                <input type="text" class="form-control" id="title" th:field="*{title}" required>
+                <div class="invalid-feedback">
+                    제목을 입력해주세요.
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="author" class="form-label">작성자</label>
+                <input type="text" class="form-control" id="author" th:field="*{author}" required>
+                <div class="invalid-feedback">
+                    작성자를 입력해주세요.
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="content" class="form-label">내용</label>
+                <textarea class="form-control" id="content" th:field="*{content}" rows="10" required></textarea>
+                <div class="invalid-feedback">
+                    내용을 입력해주세요.
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-end gap-2">
+                <a th:href="@{/posts}" class="btn btn-secondary">취소</a>
+                <button type="submit" class="btn btn-primary">저장</button>
+            </div>
+        </form>
+    </div>
+    
+    <script th:inline="javascript">
+        // Form validation
+        (function () {
+            'use strict'
+            
+            // Fetch all the forms we want to apply custom Bootstrap validation styles to
+            var forms = document.querySelectorAll('.needs-validation')
+            
+            // Loop over them and prevent submission
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+                        
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+        })()
+    </script>
+</body>
+</html>

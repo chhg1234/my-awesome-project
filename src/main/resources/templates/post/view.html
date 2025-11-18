@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${post.title} + ' - 게시글 보기'"></title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="card-title mb-0" th:text="${post.title}"></h2>
+                <div class="text-muted small mt-1">
+                    <span th:text="${post.author}"></span> · 
+                    <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                    <span th:if="${post.updatedAt != null}" class="ms-2">
+                        (수정됨: <span th:text="${#temporals.format(post.updatedAt, 'yyyy-MM-dd HH:mm')}"></span>)
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="post-content" style="min-height: 200px;" th:utext="${#strings.replace(#strings.escapeXml(post.content), T(java.lang.System).getProperty('line.separator'),'&lt;br/&gt;')}"></div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="d-flex justify-content-between">
+                    <a th:href="@{/posts}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> 목록으로
+                    </a>
+                    <div class="btn-group">
+                        <a th:href="@{/posts/{id}/edit(id=${post.id})}" class="btn btn-outline-primary">
+                            <i class="bi bi-pencil"></i> 수정
+                        </a>
+                        <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post" class="d-inline" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-trash"></i> 삭제
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between mb-4">
+            <a th:if="${prevPost != null}" th:href="@{/posts/{id}(id=${prevPost.id})}" class="btn btn-outline-secondary">
+                <i class="bi bi-chevron-up"></i> 이전 글: <span th:text="${prevPost.title}"></span>
+            </a>
+            <span th:unless="${prevPost != null}" class="text-muted">첫 번째 글입니다.</span>
+            
+            <a th:if="${nextPost != null}" th:href="@{/posts/{id}(id=${nextPost.id})}" class="btn btn-outline-secondary">
+                다음 글: <span th:text="${nextPost.title}"></span> <i class="bi bi-chevron-down"></i>
+            </a>
+            <span th:unless="${nextPost != null}" class="text-muted">마지막 글입니다.</span>
+        </div>
+    </div>
+</body>
+</html>
